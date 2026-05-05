@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>annafom – AI Image Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#07071a;font-family:'Nunito',sans-serif;min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:#0f0f2a}
+::-webkit-scrollbar-thumb{background:linear-gradient(#ff6bbd,#9b5bff);border-radius:3px}
+
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes shimmer{0%{background-position:-200% center}100%{background-position:200% center}}
+@keyframes bounceIn{0%{transform:scale(0.3) rotate(-10deg);opacity:0}60%{transform:scale(1.1) rotate(3deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes slideUp{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes rainbowBorder{0%{border-color:#ff6b6b}16%{border-color:#ff9f43}33%{border-color:#ffd93d}50%{border-color:#6bcb77}66%{border-color:#4d96ff}83%{border-color:#c77dff}100%{border-color:#ff6b6b}}
+@keyframes starPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.6)}}
+@keyframes bgShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 20px rgba(255,107,189,.4),0 0 40px rgba(155,91,255,.2)}50%{box-shadow:0 0 40px rgba(255,107,189,.8),0 0 80px rgba(155,91,255,.4)}}
+
+.app{max-width:480px;margin:0 auto;position:relative;min-height:100vh}
+.stars{position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:0;overflow:hidden}
+.star{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;animation:starPulse 2s infinite}
+
+/* TOP AD */
+.ad-top{background:linear-gradient(135deg,#1a0a2e,#0d1a3a);border-bottom:2px solid rgba(255,107,189,.3);padding:8px 12px;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:10}
+.ad-label{font-size:9px;color:rgba(255,255,255,.35);font-weight:700;letter-spacing:2px;text-transform:uppercase}
+.ad-top-text{flex:1;text-align:center;font-size:12px;font-weight:700;background:linear-gradient(90deg,#ff6bbd,#ffd93d,#6bcb77,#4d96ff,#c77dff);background-size:300% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shimmer 3s linear infinite}
+
+/* HEADER */
+.header{padding:20px 16px 12px;text-align:center;position:relative;z-index:5;background:linear-gradient(180deg,rgba(155,91,255,.15) 0%,transparent 100%)}
+.logo-ring{width:80px;height:80px;margin:0 auto 12px;position:relative;animation:float 3s ease-in-out infinite}
+.logo-ring-outer{position:absolute;inset:0;border-radius:50%;border:3px solid transparent;background:linear-gradient(#07071a,#07071a) padding-box,linear-gradient(135deg,#ff6bbd,#9b5bff,#4d96ff,#ffd93d) border-box;animation:spin 4s linear infinite}
+.logo-inner{position:absolute;inset:8px;border-radius:50%;background:linear-gradient(135deg,#1a0a2e,#0a0a2e);display:flex;align-items:center;justify-content:center;font-size:30px}
+.app-title{font-family:'Fredoka One',cursive;font-size:38px;background:linear-gradient(135deg,#ff6bbd 0%,#c77dff 40%,#4d96ff 70%,#ffd93d 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:2px;filter:drop-shadow(0 0 20px rgba(255,107,189,.5))}
+.app-sub{font-size:11px;color:rgba(255,255,255,.45);font-weight:700;letter-spacing:3px;text-transform:uppercase;margin-top:4px}
+
+/* AI SELECTOR */
+.ai-section{padding:0 16px 14px;position:relative;z-index:5}
+.ai-title{font-size:11px;color:rgba(255,255,255,.4);font-weight:800;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;text-align:center}
+.ai-tabs{display:flex;gap:8px}
+.ai-tab{flex:1;padding:10px 6px;border-radius:16px;border:2px solid rgba(255,255,255,.1);cursor:pointer;text-align:center;transition:all .3s;background:rgba(255,255,255,.04);position:relative}
+.ai-tab.sel-claude{background:linear-gradient(135deg,rgba(255,107,189,.2),rgba(155,91,255,.2));border-color:#ff6bbd;animation:pulseGlow 2s infinite}
+.ai-tab.sel-gemini{background:linear-gradient(135deg,rgba(78,205,196,.2),rgba(77,150,255,.2));border-color:#4ecdc4}
+.ai-tab.sel-gpt{background:linear-gradient(135deg,rgba(255,217,61,.2),rgba(107,203,119,.2));border-color:#ffd93d}
+.ai-emoji{font-size:20px;display:block;margin-bottom:4px}
+.ai-name{font-size:9px;font-weight:800;color:#fff;line-height:1.2}
+.live-badge{position:absolute;top:4px;right:4px;background:#6bcb77;color:#fff;font-size:7px;font-weight:900;padding:1px 4px;border-radius:6px;letter-spacing:1px}
+.ai-note{margin-top:8px;padding:8px 12px;background:rgba(255,217,61,.1);border-radius:12px;border:1px solid rgba(255,217,61,.3);font-size:11px;color:rgba(255,215,61,.8);font-weight:700;text-align:center;display:none}
+
+/* POWERED */
+.powered{display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 16px;background:rgba(255,255,255,.04);border-radius:20px;border:1px solid rgba(255,255,255,.08);margin:0 16px 14px;position:relative;z-index:5}
+.powered-text{font-size:10px;color:rgba(255,255,255,.35);font-weight:700;letter-spacing:1.5px}
+.powered-dot{width:6px;height:6px;border-radius:50%;background:#6bcb77;animation:starPulse 1s infinite}
+
+/* CAPTURE */
+.capture-wrap{padding:0 16px 14px;position:relative;z-index:5}
+.capture-box{border-radius:24px;border:2px dashed rgba(155,91,255,.4);min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;background:linear-gradient(135deg,rgba(155,91,255,.05),rgba(77,150,255,.05));cursor:pointer;transition:all .3s;animation:rainbowBorder 4s linear infinite}
+.capture-box:hover{background:linear-gradient(135deg,rgba(255,107,189,.08),rgba(155,91,255,.08))}
+.preview-img{width:100%;height:210px;object-fit:cover;border-radius:22px;display:none}
+.placeholder{text-align:center;padding:30px}
+.cap-icon{font-size:50px;animation:float 2.5s ease-in-out infinite;margin-bottom:12px}
+.cap-text{font-size:16px;font-weight:800;color:rgba(255,255,255,.7);margin-bottom:6px}
+.cap-sub{font-size:12px;color:rgba(255,255,255,.35);font-weight:600}
+.btn-row{display:flex;gap:10px;margin-top:12px}
+.btn{flex:1;padding:14px;border-radius:18px;border:none;font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .3s;letter-spacing:.5px}
+.btn:hover{transform:translateY(-2px)}
+.btn-upload{background:linear-gradient(135deg,#9b5bff,#c77dff);color:#fff;box-shadow:0 8px 25px rgba(155,91,255,.4)}
+.btn-camera{background:linear-gradient(135deg,#ff6bbd,#ff8e8e);color:#fff;box-shadow:0 8px 25px rgba(255,107,189,.4)}
+.btn-clear{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.15)}
+.btn-analyze{width:100%;padding:18px;border-radius:20px;border:none;font-family:'Fredoka One',cursive;font-size:20px;cursor:pointer;background:linear-gradient(135deg,#ff6bbd 0%,#c77dff 50%,#4d96ff 100%);color:#fff;letter-spacing:2px;text-transform:uppercase;box-shadow:0 12px 40px rgba(155,91,255,.5);transition:all .3s;margin-top:12px;position:relative;overflow:hidden;display:none}
+.btn-analyze:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 18px 50px rgba(155,91,255,.7)}
+.btn-analyze:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.err-msg{margin-top:10px;padding:10px 14px;background:rgba(255,100,100,.15);border-radius:12px;border:1px solid rgba(255,100,100,.3);color:#ff8e8e;font-size:13px;font-weight:700;text-align:center;display:none}
+
+/* LOADING */
+.loading{padding:30px 16px;text-align:center;display:none;position:relative;z-index:5}
+.spinner{width:70px;height:70px;border-radius:50%;border:4px solid rgba(255,107,189,.2);border-top-color:#ff6bbd;border-right-color:#c77dff;animation:spin .8s linear infinite;margin:0 auto 16px}
+.load-text{font-family:'Fredoka One',cursive;font-size:22px;background:linear-gradient(135deg,#ff6bbd,#c77dff,#4d96ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-size:200%;animation:bgShift 2s ease infinite}
+.load-sub{font-size:12px;color:rgba(255,255,255,.35);margin-top:8px;font-weight:700}
+
+/* AD MIDDLE */
+.ad-mid{margin:0 16px 14px;border-radius:16px;height:78px;background:linear-gradient(135deg,rgba(255,217,61,.07),rgba(107,203,119,.07));border:1px dashed rgba(255,217,61,.3);display:flex;align-items:center;justify-content:center;position:relative;z-index:5}
+.ad-mid-txt{font-size:11px;color:rgba(255,255,255,.28);font-weight:700;letter-spacing:2px;text-align:center;line-height:1.6}
+
+/* RESULTS */
+.results{padding:0 16px 14px;display:none;animation:slideUp .5s ease;position:relative;z-index:5}
+.res-header{display:flex;align-items:center;gap:12px;margin-bottom:14px;background:linear-gradient(135deg,rgba(255,107,189,.15),rgba(155,91,255,.15));border-radius:20px;padding:16px;border:1px solid rgba(255,107,189,.3);animation:bounceIn .6s ease}
+.res-mood{font-size:48px;animation:float 3s ease-in-out infinite}
+.res-name{font-family:'Fredoka One',cursive;font-size:24px;color:#fff;line-height:1.1}
+.rarity-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;padding:3px 10px;border-radius:20px;margin-top:4px}
+.r-common{background:rgba(107,203,119,.2);color:#6bcb77;border:1px solid rgba(107,203,119,.4)}
+.r-uncommon{background:rgba(77,150,255,.2);color:#4d96ff;border:1px solid rgba(77,150,255,.4)}
+.r-rare{background:rgba(199,125,255,.2);color:#c77dff;border:1px solid rgba(199,125,255,.4)}
+.r-legendary{background:rgba(255,217,61,.2);color:#ffd93d;border:1px solid rgba(255,217,61,.4);animation:pulseGlow 1.5s infinite}
+
+.card{border-radius:20px;padding:16px;margin-bottom:12px;border:1px solid rgba(255,255,255,.08);position:relative;overflow:hidden;animation:slideUp .5s ease both}
+.c-cat{background:linear-gradient(135deg,rgba(78,205,196,.12),rgba(77,150,255,.12));border-color:rgba(78,205,196,.3)}
+.c-ing{background:linear-gradient(135deg,rgba(255,107,189,.12),rgba(255,142,142,.12));border-color:rgba(255,107,189,.3)}
+.c-ani{background:linear-gradient(135deg,rgba(199,125,255,.12),rgba(155,91,255,.12));border-color:rgba(199,125,255,.3)}
+.c-fct{background:linear-gradient(135deg,rgba(255,217,61,.12),rgba(255,159,67,.12));border-color:rgba(255,217,61,.3)}
+.c-sta{background:linear-gradient(135deg,rgba(107,203,119,.12),rgba(78,205,196,.12));border-color:rgba(107,203,119,.3)}
+.c-desc{background:linear-gradient(135deg,rgba(255,217,61,.1),rgba(255,107,189,.1));border-color:rgba(255,217,61,.3)}
+
+.card-lbl{font-size:10px;font-weight:900;letter-spacing:3px;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.l-cat{color:#4ecdc4}.l-ing{color:#ff6bbd}.l-ani{color:#c77dff}.l-fct{color:#ffd93d}.l-sta{color:#6bcb77}.l-desc{color:#ffd93d}
+.card-val{font-size:14px;font-weight:700;color:rgba(255,255,255,.85);line-height:1.5}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.pill{padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;background:rgba(255,107,189,.15);color:#ff6bbd;border:1px solid rgba(255,107,189,.3)}
+
+/* EARNING */
+.earn-section{padding:0 16px 14px;position:relative;z-index:5}
+.sec-title{font-family:'Fredoka One',cursive;font-size:20px;color:#fff;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.earn-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.earn-card{border-radius:16px;padding:14px;cursor:pointer;transition:all .3s;border:1px solid transparent;text-align:center}
+.earn-card:hover{transform:translateY(-3px) scale(1.03)}
+.e-ads{background:linear-gradient(135deg,rgba(255,107,189,.15),rgba(255,142,142,.1));border-color:rgba(255,107,189,.3)}
+.e-prem{background:linear-gradient(135deg,rgba(255,217,61,.15),rgba(255,159,67,.1));border-color:rgba(255,217,61,.3)}
+.e-aff{background:linear-gradient(135deg,rgba(78,205,196,.15),rgba(77,150,255,.1));border-color:rgba(78,205,196,.3)}
+.e-spon{background:linear-gradient(135deg,rgba(107,203,119,.15),rgba(78,205,196,.1));border-color:rgba(107,203,119,.3)}
+.e-ref{background:linear-gradient(135deg,rgba(199,125,255,.15),rgba(155,91,255,.1));border-color:rgba(199,125,255,.3)}
+.e-don{background:linear-gradient(135deg,rgba(255,217,61,.15),rgba(255,107,189,.1));border-color:rgba(255,217,61,.3)}
+.e-emoji{font-size:24px;margin-bottom:6px}
+.e-title{font-size:13px;font-weight:800;color:#fff;margin-bottom:3px}
+.e-desc{font-size:10px;color:rgba(255,255,255,.45);font-weight:600;line-height:1.3}
+
+/* SIDE AD */
+.ad-side{margin:0 16px 14px;border-radius:20px;padding:16px;background:linear-gradient(135deg,rgba(155,91,255,.1),rgba(77,150,255,.1));border:1px dashed rgba(155,91,255,.4);min-height:120px;display:flex;align-items:center;justify-content:center;position:relative;z-index:5}
+
+/* BOTTOM AD */
+.ad-bottom{padding:10px 16px;background:linear-gradient(135deg,#0f0f2a,#1a0a2e);border-top:1px solid rgba(155,91,255,.2);display:flex;align-items:center;justify-content:center;min-height:60px;position:relative;z-index:10}
+.ad-ph{text-align:center}
+.ad-ph-t{font-size:11px;color:rgba(255,255,255,.22);font-weight:700;letter-spacing:2px;text-transform:uppercase}
+.ad-ph-s{font-size:10px;color:rgba(255,255,255,.13);margin-top:3px}
+
+/* CAMERA */
+.cam-overlay{position:fixed;inset:0;background:rgba(0,0,0,.96);z-index:200;display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:20px}
+.cam-title{font-size:26px;font-family:'Fredoka One',cursive;color:#fff}
+.cam-video{width:100%;max-width:400px;border-radius:24px;border:3px solid #ff6bbd;animation:rainbowBorder 2s linear infinite}
+.btn-snap{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#ff6bbd,#c77dff);border:4px solid #fff;cursor:pointer;font-size:26px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 30px rgba(255,107,189,.8);transition:transform .2s}
+.btn-snap:hover{transform:scale(1.1)}
+.btn-close-cam{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);padding:10px 24px;border-radius:14px;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:700;font-size:14px}
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="app">
+
+  <!-- TOP AD -->
+  <div class="ad-top">
+    <span class="ad-label">AD</span>
+    <div class="ad-top-text">✨ Try Premium for unlimited scans! Upgrade now ✨</div>
+    <span class="ad-label">AD</span>
+  </div>
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="logo-ring">
+      <div class="logo-ring-outer"></div>
+      <div class="logo-inner">🔍</div>
+    </div>
+    <div class="app-title">annafom</div>
+    <div class="app-sub">AI Image Intelligence</div>
+  </div>
+
+  <!-- AI SELECTOR -->
+  <div class="ai-section">
+    <div class="ai-title">⚡ Choose Your AI Engine</div>
+    <div class="ai-tabs">
+      <div class="ai-tab sel-claude" onclick="selectAI('claude',this)">
+        <span class="live-badge">LIVE</span>
+        <span class="ai-emoji">🤖</span>
+        <div class="ai-name">Claude Sonnet 4.5</div>
+      </div>
+      <div class="ai-tab" onclick="selectAI('gemini',this)">
+        <span class="ai-emoji">✨</span>
+        <div class="ai-name">Gemini 3 Flash</div>
+      </div>
+      <div class="ai-tab" onclick="selectAI('gpt',this)">
+        <span class="ai-emoji">🧠</span>
+        <div class="ai-name">GPT-5.2</div>
+      </div>
+    </div>
+    <div class="ai-note" id="aiNote">💡 Currently powered by Claude Sonnet 4.5 (most accurate!)</div>
+  </div>
+
+  <!-- POWERED -->
+  <div class="powered">
+    <div class="powered-dot"></div>
+    <span class="powered-text">LIVE AI · REAL-TIME ANALYSIS · MULTILINGUAL</span>
+    <div class="powered-dot"></div>
+  </div>
+
+  <!-- CAPTURE -->
+  <div class="capture-wrap">
+    <div class="capture-box" id="captureBox" onclick="document.getElementById('fileInput').click()">
+      <img id="previewImg" class="preview-img" alt="preview"/>
+      <div class="placeholder" id="placeholder">
+        <div class="cap-icon">📸</div>
+        <div class="cap-text">Tap to upload image</div>
+        <div class="cap-sub">JPG, PNG, WEBP supported</div>
+      </div>
+    </div>
+    <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="handleFile(this)"/>
+
+    <div class="btn-row" id="btnRow">
+      <button class="btn btn-upload" onclick="document.getElementById('fileInput').click()">📁 Upload Image</button>
+      <button class="btn btn-camera" onclick="startCamera()">📷 Camera</button>
+    </div>
+    <div class="btn-row" id="btnRowImg" style="display:none">
+      <button class="btn btn-clear" onclick="clearImage()">🗑️ Clear</button>
+      <button class="btn btn-camera" onclick="document.getElementById('fileInput').click()">📁 Replace</button>
+    </div>
+
+    <div class="err-msg" id="errMsg"></div>
+    <button class="btn-analyze" id="btnAnalyze" onclick="analyzeImage()">🚀 Analyze with AI</button>
+  </div>
+
+  <!-- LOADING -->
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <div class="load-text">AI is thinking... ✨</div>
+    <div class="load-sub">Scanning ingredients • Detecting category • Finding anime connections</div>
+  </div>
+
+  <!-- MIDDLE AD -->
+  <div class="ad-mid" id="adMid">
+    <div class="ad-mid-txt">📢 ADVERTISEMENT<br/><span style="font-size:9px">Google AdSense · 320×50 Banner</span></div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="results" id="results">
+    <div class="res-header">
+      <div class="res-mood" id="resMood">🌟</div>
+      <div>
+        <div class="res-name" id="resName">—</div>
+        <span class="rarity-badge r-common" id="resRarity">⭐ Common</span>
+      </div>
+    </div>
+    <div class="card c-cat"><div class="card-lbl l-cat">🏷️ Category</div><div class="card-val" id="resCategory">—</div></div>
+    <div class="card c-desc"><div class="card-lbl l-desc">💬 Description</div><div class="card-val" id="resDesc">—</div></div>
+    <div class="card c-ing"><div class="card-lbl l-ing">🧪 Ingredients / Components</div><div class="pills" id="resPills"></div></div>
+    <div class="card c-ani"><div class="card-lbl l-ani">⚡ Anime Intel</div><div class="card-val" id="resAnime">—</div></div>
+    <div class="card c-sta"><div class="card-lbl l-sta">📊 Stats & Info</div><div class="card-val" id="resStats">—</div></div>
+    <div class="card c-fct"><div class="card-lbl l-fct">💡 Fun Fact</div><div class="card-val" id="resFact">—</div></div>
+    <div style="border-radius:16px;height:78px;background:linear-gradient(135deg,rgba(78,205,196,.08),rgba(77,150,255,.08));border:1px dashed rgba(78,205,196,.3);display:flex;align-items:center;justify-content:center;margin-bottom:14px">
+      <div class="ad-mid-txt">📢 ADVERTISEMENT · 320×50<br/><span style="font-size:9px">Sponsored Content Slot</span></div>
+    </div>
+  </div>
+
+  <!-- EARNING SOURCES -->
+  <div class="earn-section">
+    <div class="sec-title">💰 Earning Sources</div>
+    <div class="earn-grid">
+      <div class="earn-card e-ads"><div class="e-emoji">📢</div><div class="e-title">Ad Revenue</div><div class="e-desc">Google AdSense & display ads per impression</div></div>
+      <div class="earn-card e-prem"><div class="e-emoji">⭐</div><div class="e-title">Premium Plan</div><div class="e-desc">Unlimited scans, no ads, priority AI</div></div>
+      <div class="earn-card e-aff"><div class="e-emoji">🔗</div><div class="e-title">Affiliate Links</div><div class="e-desc">Earn commissions on recommended products</div></div>
+      <div class="earn-card e-spon"><div class="e-emoji">🤝</div><div class="e-title">Sponsorships</div><div class="e-desc">Brand deals & sponsored scan results</div></div>
+      <div class="earn-card e-ref"><div class="e-emoji">👥</div><div class="e-title">Referrals</div><div class="e-desc">Earn per new user you bring in</div></div>
+      <div class="earn-card e-don"><div class="e-emoji">☕</div><div class="e-title">Tips / Donate</div><div class="e-desc">Ko-fi or Buy Me a Coffee support</div></div>
+    </div>
+  </div>
+
+  <!-- SIDE AD -->
+  <div class="ad-side">
+    <div class="ad-ph"><div class="ad-ph-t">📢 Advertisement Slot</div><div class="ad-ph-s">300×250 Medium Rectangle · AdSense Ready</div></div>
+  </div>
+
+  <!-- BOTTOM AD -->
+  <div class="ad-bottom">
+    <div class="ad-ph"><div class="ad-ph-t">📢 Bottom Banner Ad · 320×50</div><div class="ad-ph-s">AdMob · Google AdSense · Sponsored</div></div>
+  </div>
+
+</div>
+
+<!-- CAMERA OVERLAY -->
+<div class="cam-overlay" id="camOverlay">
+  <div class="cam-title">📷 annafom Camera</div>
+  <video id="camVideo" class="cam-video" autoplay playsinline></video>
+  <canvas id="camCanvas" style="display:none"></canvas>
+  <button class="btn-snap" onclick="capturePhoto()">📸</button>
+  <button class="btn-close-cam" onclick="stopCamera()">✖ Cancel</button>
+</div>
+
+<script>
+// Generate stars
+const starsEl = document.getElementById('stars');
+for(let i=0;i<35;i++){
+  const s=document.createElement('div');
+  s.className='star';
+  s.style.left=Math.random()*100+'%';
+  s.style.top=Math.random()*100+'%';
+  s.style.animationDelay=Math.random()*3+'s';
+  const sz=(Math.random()*3+1)+'px';
+  s.style.width=sz; s.style.height=sz;
+  starsEl.appendChild(s);
+}
+
+let imageBase64=null;
+let stream=null;
+
+function selectAI(id,el){
+  document.querySelectorAll('.ai-tab').forEach(t=>{
+    t.className='ai-tab';
+  });
+  el.classList.add('sel-'+id);
+  const note=document.getElementById('aiNote');
+  note.style.display=id!=='claude'?'block':'none';
+}
+
+function handleFile(input){
+  const file=input.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const src=e.target.result;
+    imageBase64=src.split(',')[1];
+    const img=document.getElementById('previewImg');
+    img.src=src; img.style.display='block';
+    document.getElementById('placeholder').style.display='none';
+    document.getElementById('captureBox').style.cursor='default';
+    document.getElementById('captureBox').onclick=null;
+    document.getElementById('btnRow').style.display='none';
+    document.getElementById('btnRowImg').style.display='flex';
+    document.getElementById('btnAnalyze').style.display='block';
+    document.getElementById('results').style.display='none';
+    document.getElementById('adMid').style.display='flex';
+    hideError();
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearImage(){
+  imageBase64=null;
+  const img=document.getElementById('previewImg');
+  img.src=''; img.style.display='none';
+  document.getElementById('placeholder').style.display='block';
+  document.getElementById('captureBox').style.cursor='pointer';
+  document.getElementById('captureBox').onclick=()=>document.getElementById('fileInput').click();
+  document.getElementById('btnRow').style.display='flex';
+  document.getElementById('btnRowImg').style.display='none';
+  document.getElementById('btnAnalyze').style.display='none';
+  document.getElementById('results').style.display='none';
+  document.getElementById('adMid').style.display='flex';
+  document.getElementById('fileInput').value='';
+  hideError();
+}
+
+function showError(msg){
+  const e=document.getElementById('errMsg');
+  e.textContent=msg; e.style.display='block';
+}
+function hideError(){document.getElementById('errMsg').style.display='none';}
+
+async function startCamera(){
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    const overlay=document.getElementById('camOverlay');
+    overlay.style.display='flex';
+    setTimeout(()=>{document.getElementById('camVideo').srcObject=stream;},100);
+  }catch(e){
+    showError('📷 Camera access denied. Please allow camera permission.');
+  }
+}
+
+function capturePhoto(){
+  const video=document.getElementById('camVideo');
+  const canvas=document.getElementById('camCanvas');
+  canvas.width=video.videoWidth;
+  canvas.height=video.videoHeight;
+  canvas.getContext('2d').drawImage(video,0,0);
+  const dataUrl=canvas.toDataURL('image/jpeg',0.9);
+  imageBase64=dataUrl.split(',')[1];
+  const img=document.getElementById('previewImg');
+  img.src=dataUrl; img.style.display='block';
+  document.getElementById('placeholder').style.display='none';
+  document.getElementById('captureBox').style.cursor='default';
+  document.getElementById('captureBox').onclick=null;
+  document.getElementById('btnRow').style.display='none';
+  document.getElementById('btnRowImg').style.display='flex';
+  document.getElementById('btnAnalyze').style.display='block';
+  document.getElementById('results').style.display='none';
+  document.getElementById('adMid').style.display='flex';
+  hideError();
+  stopCamera();
+}
+
+function stopCamera(){
+  if(stream) stream.getTracks().forEach(t=>t.stop());
+  document.getElementById('camOverlay').style.display='none';
+}
+
+async function analyzeImage(){
+  if(!imageBase64)return;
+  const btn=document.getElementById('btnAnalyze');
+  btn.disabled=true; btn.textContent='🔄 Analyzing...';
+  document.getElementById('loading').style.display='block';
+  document.getElementById('results').style.display='none';
+  document.getElementById('adMid').style.display='none';
+  hideError();
+
+  const prompt=`You are annafom AI. Analyze this image and respond ONLY with a valid JSON object. No markdown, no backticks, no explanation — just pure JSON.
+{"name":"specific name of main subject","category":"one of: Food, Animal, Plant, Person, Anime Character, Manga, Object, Landmark, Nature, Technology, Art, Other","ingredients":["list","of","components","up to 8"],"animeInfo":"If anime/manga: describe character, show, powers. If food: anime it appears in. If real object: invent fun anime-style origin story. Be creative and fun!","description":"2 fun engaging sentences describing this image like an excited anime character","funFact":"One surprising delightful little-known fact","nutritionOrStats":"If food: calories and key nutrients. If character: power stats. If animal: weight and habitat. If object: key specs.","rarity":"exactly one of: Common, Uncommon, Rare, Legendary","mood":"single emoji representing the vibe"}`;
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        messages:[{role:'user',content:[
+          {type:'image',source:{type:'base64',media_type:'image/jpeg',data:imageBase64}},
+          {type:'text',text:prompt}
+        ]}]
+      })
+    });
+    const data=await res.json();
+    if(data.error) throw new Error(data.error.message);
+    const text=data.content?.map(i=>i.text||'').join('')||'';
+    const clean=text.replace(/```json|```/g,'').trim();
+    const r=JSON.parse(clean);
+    showResults(r);
+  }catch(e){
+    showError('⚠️ Analysis failed. Please try again with a clearer image.');
+  }
+
+  document.getElementById('loading').style.display='none';
+  btn.disabled=false; btn.textContent='🚀 Analyze with AI';
+}
+
+function showResults(r){
+  document.getElementById('resMood').textContent=r.mood||'🌟';
+  document.getElementById('resName').textContent=r.name||'Unknown';
+  document.getElementById('resCategory').textContent=r.category||'—';
+  document.getElementById('resDesc').textContent=r.description||'—';
+  document.getElementById('resAnime').textContent=r.animeInfo||'—';
+  document.getElementById('resStats').textContent=r.nutritionOrStats||'—';
+  document.getElementById('resFact').textContent=r.funFact||'—';
+
+  const pills=document.getElementById('resPills');
+  pills.innerHTML='';
+  (r.ingredients||[]).forEach(ing=>{
+    const p=document.createElement('span');
+    p.className='pill'; p.textContent=ing;
+    pills.appendChild(p);
+  });
+
+  const rb=document.getElementById('resRarity');
+  const rMap={'Common':'r-common','Uncommon':'r-uncommon','Rare':'r-rare','Legendary':'r-legendary'};
+  rb.className='rarity-badge '+(rMap[r.rarity]||'r-common');
+  rb.textContent='⭐ '+(r.rarity||'Common');
+
+  document.getElementById('results').style.display='block';
+  document.getElementById('results').scrollIntoView({behavior:'smooth',block:'start'});
+}
+</script>
+</body>
+</html>
